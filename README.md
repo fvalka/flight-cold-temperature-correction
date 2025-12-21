@@ -3,11 +3,11 @@
 Calculates the cold temperature correction for altitudes measured using a barometric altimeter. The correction is based upon the elevation of the aerodrome and temperature measured at the aerodrome on the ground.
 
 **The calculator is available online at:<br>
-[https://fvalka.github.io/flight-cold-temperature-correction/](https://fvalka.github.io/flight-cold-temperature-correction/)**
+[https://www.temperaturecorrection.com/](https://www.temperaturecorrection.com/)**
 
 
 <p align="center">
-  <a href="https://fvalka.github.io/flight-cold-temperature-correction/">
+  <a href="https://www.temperaturecorrection.com/">
     <img style="width: 20%;" src="/src/lib/assets/favicon.svg" alt="Cold Temperature Correction Logo"/>
   </a>
 </p>
