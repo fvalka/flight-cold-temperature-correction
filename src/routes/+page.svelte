@@ -1,21 +1,18 @@
 <script lang="ts">
   import AerodromeInput from '../lib/components/AerodromeInput.svelte';
-
   import AltitudeCorrection from '../lib/components/AltitudeCorrection.svelte';
 
-  import NumericalInputField from "$lib/components/data-display/NumericalInputField.svelte";
-  import NumericalOutputLabel from '../lib/components/data-display/NumericalOutputLabel.svelte';
-    import ResetAllInputs from '$lib/components/ResetAllInputs.svelte';
-    import FlightPathAngleCorrection from '$lib/components/FlightPathAngleCorrection.svelte';
-    import ClimbGradientCorrection from '$lib/components/ClimbGradientCorrection.svelte';
+  import ClimbGradientCorrection from '$lib/components/ClimbGradientCorrection.svelte';
+  import FlightPathAngleCorrection from '$lib/components/FlightPathAngleCorrection.svelte';
+  import ResetAllInputs from '$lib/components/ResetAllInputs.svelte';
 
 
-  let aerodrome_elevation_ft: number | null = $state(null);
-  let aerodrome_ground_temperature_degC: number | null = $state(null);
+  let aerodromeElevationFt: number | null = $state(null);
+  let aerodromeGroundTemperatureDegC: number | null = $state(null);
   let isAerodromeInputValid = $state(false);
 
-  let faf_altitude_ft: number | null = $state(null);
-  let altitude_climb_to_ft: number | null = $state(null);
+  let fafAltitudeFt: number | null = $state(null);
+  let goAroundAltitudeFt: number | null = $state(null);
 
 </script>
 <div class="lg:flex lg:flex-row lg:min-h-screen lg:justify-center lg:place-items-start bg-gradient-to-br from-surface-600 to-secondary-800 dark:from-surface-900 dark:to-surface-950">
@@ -41,8 +38,8 @@
         </div>
 
         <AerodromeInput 
-            bind:aerodrome_elevation_ft={aerodrome_elevation_ft} 
-            bind:aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+            bind:aerodrome_elevation_ft={aerodromeElevationFt} 
+            bind:aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
             bind:isInputValid={isAerodromeInputValid}
             >
         </AerodromeInput>
@@ -56,23 +53,23 @@
                 
                 <AltitudeCorrection 
                     label="IAF" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
-                    bind:input_altitude_ft={faf_altitude_ft}
+                    bind:input_altitude_ft={fafAltitudeFt}
                     label="FAF / FDP" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="DA / MDA" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
             </div>
@@ -81,9 +78,9 @@
             <div class="w-full max-w-sm p-2 gap-2 grid grid-cols-2">
                 <FlightPathAngleCorrection
                     label="FPA" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
-                    faf_altitude_ft={faf_altitude_ft}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
+                    faf_altitude_ft={fafAltitudeFt}
                     is_output_enabled={isAerodromeInputValid}>
                 </FlightPathAngleCorrection>
             </div>
@@ -95,10 +92,10 @@
             <h3 class="font-semibold w-full text-center mt-3 text-secondary-700-300">Altitudes</h3>
             <div class="w-full max-w-sm p-2 gap-2 grid grid-cols-2">
                 <AltitudeCorrection 
-                    bind:input_altitude_ft={altitude_climb_to_ft}
+                    bind:input_altitude_ft={goAroundAltitudeFt}
                     label="Altitude" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
             </div>
@@ -107,9 +104,9 @@
             <div class="w-full max-w-sm p-2 gap-2 grid grid-cols-2">
                 <ClimbGradientCorrection
                     label="Gradient" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
-                    altitude_climb_to_ft={altitude_climb_to_ft}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
+                    altitude_climb_to_ft={goAroundAltitudeFt}
                     is_output_enabled={isAerodromeInputValid}>
                 </ClimbGradientCorrection>
             </div>
@@ -123,50 +120,50 @@
                 
                 <AltitudeCorrection 
                     label="Input" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
 
                 <AltitudeCorrection 
                     label="" 
-                    aerodrome_elevation_ft={aerodrome_elevation_ft} 
-                    aerodrome_ground_temperature_degC={aerodrome_ground_temperature_degC}
+                    aerodrome_elevation_ft={aerodromeElevationFt} 
+                    aerodrome_ground_temperature_degC={aerodromeGroundTemperatureDegC}
                     is_output_enabled={isAerodromeInputValid}>
                 </AltitudeCorrection>
             </div>

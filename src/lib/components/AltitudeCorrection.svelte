@@ -14,14 +14,14 @@
   } = $props();
 
   let inputErrors: string[] = $state([]);
-  let is_input_valid = $state(false);
+  let isInputValid = $state(false);
 
   function validateInput() {
         inputErrors = [];
 
         // Short circuiting errors 
         if (!isValidNumber(input_altitude_ft)) {
-          is_input_valid = false;
+          isInputValid = false;
           return;
         }
 
@@ -33,31 +33,31 @@
             inputErrors.push("Please enter a valid altitude!")
         }
 
-        is_input_valid = inputErrors.length == 0;
+        isInputValid = inputErrors.length == 0;
 
     }
 
-  function altitudeCorrectionFormatted(input_altitude_ft: any) {
+  function altitudeCorrectionFormatted(inputAltitudeFt: any) {
     try {
-      if(!is_input_valid) {
+      if(!isInputValid) {
         return undefined;
       }
 
       if (
-        !isValidNumber(input_altitude_ft) ||
+        !isValidNumber(inputAltitudeFt) ||
         !isValidNumber(aerodrome_elevation_ft) ||
         !isValidNumber(aerodrome_ground_temperature_degC)
       ) {
         return undefined;
       }
 
-      if (input_altitude_ft < aerodrome_elevation_ft) {
+      if (inputAltitudeFt < aerodrome_elevation_ft) {
         return undefined;
       }
 
       const result = Math.ceil(
         altitudeCorrectionCrossChecked(
-          unit(input_altitude_ft, "ft"),
+          unit(inputAltitudeFt, "ft"),
           unit(aerodrome_elevation_ft, "ft"),
           unit(aerodrome_ground_temperature_degC, "degC"),
         ).toNumber("ft"),
@@ -80,7 +80,7 @@
   label={label == "" ? "" : "Corrected " + label}
   value={altitudeCorrectionFormatted(input_altitude_ft)}
   unit="ft"
-  isInputValid={ is_output_enabled && is_input_valid }
+  isInputValid={ is_output_enabled && isInputValid }
 ></NumericalOutputLabel>
 
 
