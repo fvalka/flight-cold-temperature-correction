@@ -19,6 +19,7 @@
             step={step}
             class={generateCssClasses()}
             type="number"
+            autocomplete="off"
             placeholder=""
             oninput={oninput}
         />
