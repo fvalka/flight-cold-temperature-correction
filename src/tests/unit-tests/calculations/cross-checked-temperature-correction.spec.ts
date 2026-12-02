@@ -197,3 +197,10 @@ test('Compare the esd temperature correction over the full range of valid inputs
         }
     }
 })
+
+test('Input altitudes outside of -1000 ft to 36000 ft are rejected by the cross check itself', () => {
+    expect(() => altitudeCorrectionCrossChecked(unit(36001, "ft"), unit(0, "ft"), unit(-20, "degC")))
+        .toThrow("Invalid input altitude!");
+    expect(() => altitudeCorrectionCrossChecked(unit(-1001, "ft"), unit(-1001, "ft"), unit(-20, "degC")))
+        .toThrow("Invalid input altitude!");
+});

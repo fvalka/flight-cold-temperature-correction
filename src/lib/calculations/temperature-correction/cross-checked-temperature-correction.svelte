@@ -4,7 +4,7 @@
     import { simplifiedAltitudeCorrection } from "./simplified-temperature-correction.svelte";
 
     export function altitudeCorrectionCrossChecked(input_altitude: Unit, aerodrome_elevation: Unit, aerodrome_ground_temperature: Unit) {
-        if (compareNatural(input_altitude, unit(-1000, "ft") || compareNatural(input_altitude, unit(36000, "ft")) > 0 ) < 0) {
+        if (compareNatural(input_altitude, unit(-1000, "ft")) < 0 || compareNatural(input_altitude, unit(36000, "ft")) > 0) {
             throw new Error("Invalid input altitude! This equation is only valid for altitudes up to the ISA tropopause!");
         } 
 

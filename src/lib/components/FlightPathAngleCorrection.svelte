@@ -2,8 +2,7 @@
     import NumericalOutputLabel from "./data-display/NumericalOutputLabel.svelte";
     import NumericalInputField from "$lib/components/data-display/NumericalInputField.svelte";
     import { isValidNumber } from "$lib/util/input-checker.svelte";
-    import { flightPathAngleCorrection } from "$lib/calculations/angle-corrections/flight-path-angle-corrections.svelte";
-    import { round, unit } from "mathjs";
+    import { correctedFlightPathAngleResult } from "$lib/util/corrected-results";
 
     let {
         label,
@@ -42,34 +41,11 @@
 
         }
 
-    function flightPathAngleCorrectedFormatted(input_flight_path_angle: any) {
-        try {
-            if(!is_input_valid) {
-                return undefined
-            }
-            if (
-                !isValidNumber(input_flight_path_angle_deg) ||
-                !isValidNumber(faf_altitude_ft) ||
-                !isValidNumber(aerodrome_elevation_ft) ||
-                !isValidNumber(aerodrome_ground_temperature_degC)
-            ) {
-                return undefined;
-            }
-
-            if (faf_altitude_ft <= aerodrome_elevation_ft) {
-                return undefined;
-            }
-
-            const corrected_flight_path_angle = flightPathAngleCorrection(unit(input_flight_path_angle, "deg"), unit(faf_altitude_ft, "ft"), 
-                unit(aerodrome_elevation_ft, "ft"), unit(aerodrome_ground_temperature_degC, "degC"));
-
-
-            return round(corrected_flight_path_angle.toNumber("deg"), 1).toFixed(1);
-        } catch(e) {
-            console.error(e);
-            return undefined;
-        }
-    }
+    let result = $derived(
+        is_output_enabled && is_input_valid
+            ? correctedFlightPathAngleResult(input_flight_path_angle_deg, faf_altitude_ft, aerodrome_elevation_ft, aerodrome_ground_temperature_degC)
+            : {}
+    );
 </script>
 
 <NumericalInputField 
@@ -81,7 +57,7 @@
 ></NumericalInputField>
 <NumericalOutputLabel
   label={label == "" ? "" : "Corrected " + label}
-  value={flightPathAngleCorrectedFormatted(input_flight_path_angle_deg)}
+  value={result.value?.toFixed(1)}
   unit="°"
   isInputValid={ is_output_enabled && is_input_valid }
 ></NumericalOutputLabel>
@@ -101,3 +77,11 @@
         { inputErrorMessage }
     </div>
 {/each}
+
+{#if result.error}
+<div
+    class="text-error-700-300 border-2 border-error-300-700 col-span-2 rounded p-1"
+>
+    { result.error }
+</div>
+{/if}

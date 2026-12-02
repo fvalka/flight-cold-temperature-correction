@@ -1,9 +1,7 @@
 <script lang="ts">
     import NumericalOutputLabel from "./data-display/NumericalOutputLabel.svelte";
     import NumericalInputField from "$lib/components/data-display/NumericalInputField.svelte";
-    import { isaDeviation } from "../calculations/atmosphere/isa-atmosphere.svelte";
-    import { unit } from "mathjs";
-    import { isValidNumber } from "$lib/util/input-checker.svelte";
+    import { validateAerodromeInput } from "$lib/util/corrected-results";
 
     let {
         aerodrome_elevation_ft = $bindable(),
@@ -15,77 +13,18 @@
 
     let showErrorElevationInput = $state(false);
     let showErrorGroundTemperatureInput = $state(false);
-    let calculatedIsaDeviation = $derived(calculateIsaDeviationFormatted());
+
+    // All checks are performed on the unrounded ISA deviation, it is only rounded for display
+    let validation = $derived(validateAerodromeInput(aerodrome_elevation_ft, aerodrome_ground_temperature_degC));
+    let calculatedIsaDeviation = $derived(validation.isaDeviationDegC?.toFixed(1));
 
     /**
      * Validates the aerodrome inputs and updates the errors and
      * isInputValid state variables
      */
     function validateInput() {
-        console.log("validating input!");
-        inputErrors = [];
-
-        // Early fail errors because the input is not even numeric, 
-        // currently no error message is displayed for that
-        if (
-            !isValidNumber(aerodrome_elevation_ft) ||
-            !isValidNumber(aerodrome_ground_temperature_degC)
-        ) {
-            isInputValid = false;
-            return;
-        }
-
-        if (calculatedIsaDeviation === undefined) {
-            isInputValid = false;
-            return;
-        }
-        
-        // Normal errors, all will be shown at once
-        if (calculatedIsaDeviation > 0) {
-            inputErrors.push("Calculations are only possible for ISA deviations smaller than 0. So temperatures colder than the standard atmosphere.");
-        }
-        
-        // Normal errors, all will be shown at once
-        if (calculatedIsaDeviation <- 80) {
-            inputErrors.push("Calculations are only possible for ISA deviations down to -80 °C");
-        }
-
-        if (aerodrome_elevation_ft > 36000) {
-            inputErrors.push("The temperature correction calculation is only valid up to 36000 ft please enter a smaller input value!");
-        }
-
-        if (aerodrome_elevation_ft < -1000) {
-            inputErrors.push("Please enter a valid aerodrome elevation!")
-        }
-
-        if (aerodrome_ground_temperature_degC > 60 || aerodrome_ground_temperature_degC < -100) {
-            inputErrors.push("Please enter a valid aerodrome ground temperature!")
-        }
-
-        isInputValid = inputErrors.length == 0;
-
-    }
-
-    
-    function calculateIsaDeviationFormatted() {
-        try {
-            if (
-                !isValidNumber(aerodrome_elevation_ft) ||
-                !isValidNumber(aerodrome_ground_temperature_degC)
-            ) {
-                return NaN;
-            }
-
-            return Math.round(
-                isaDeviation(
-                    unit(aerodrome_elevation_ft, "ft"),
-                    unit(aerodrome_ground_temperature_degC, "degC"),
-                ).toNumber("degC"),
-            );
-        } catch (e: any) {
-            console.error(e);
-            return undefined;
-        }
+        inputErrors = validation.errors;
+        isInputValid = validation.isValid;
     }
 
 </script>
@@ -112,7 +51,7 @@
             showerror={ showErrorGroundTemperatureInput }
         ></NumericalInputField>
 
-        {#each inputErrors as inputErrorMessage} 
+        {#each inputErrors as inputErrorMessage}
             <div
                 class="text-error-700-300 border-2 border-error-300-700 col-span-2 rounded p-1"
             >
