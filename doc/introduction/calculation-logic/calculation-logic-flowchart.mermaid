@@ -18,8 +18,8 @@ flowchart TB
  subgraph subGraph2["Compare results"]
         compare_results{{"Compare the results: Accurate method + 10 ft >= Simplified Method"}}
         decide_percentage_deviation_tolerance{{"hAerodrome &lt;= 10000 ft AND zAirplane - hAerodrome &lt;= 5000 ft"}}
-        compare_lower_percentage_tolerance{{"Percentage difference of simplified and accurate method &lt;= 1%"}}
-        compare_high_percentage_tolerance{{"Percentage difference of simplified and accurate method &lt;= 5%"}}
+        compare_lower_percentage_tolerance{{"Difference of the corrections of simplified and accurate method &lt;= max(7% of accurate correction, 5 ft)"}}
+        compare_high_percentage_tolerance{{"Difference of the corrections of simplified and accurate method &lt;= max(20% of accurate correction, 5 ft)"}}
   end
     input_altitude[/"$$z_{Airplane}$$"/] --> verify_input_altitude{{"&gt;= -1000 ft AND &lt;= 36000 ft"}}
     aerodrome_elevation[/"$$ h_{Aerodrome} $$"/] --> verify_aerodrome_elevation{{"&gt;= -1000 ft AND &lt;= 36000 ft"}}

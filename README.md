@@ -106,6 +106,12 @@ As inputs we use:
 The altitude correction calculation is performed twice once using the "Accurate method" correction, which is also used for the result, and once using the "Simplified method".
 Both results are compared to each other for cross checking. 
 
+The cross check compares the corrections (corrected altitude minus input altitude) of both methods, not the corrected altitudes, so that the tolerance scales with the size of the correction. 
+ICAO Doc 8168 states that the simplified method is within 5% of the accurate correction for aerodromes up to 10 000 ft and heights up to 5 000 ft above the aerodrome. 
+Over the full input range, down to an ISA deviation of $-80 °C$, the largest measured difference is 6.2% within that region and 16.7% outside of it. 
+The allowed difference is therefore 7% of the accurate correction within that region and 20% outside of it, but at least 5 ft for small corrections. 
+In addition the accurate method may not be more than 10 ft below the simplified method. 
+
 <p align="center">
   <img style="width: 75%;" src="/doc/introduction/calculation-logic/calculation-logic-flowchart.png" alt="Calculation logic flow chart"/>
 </p>
