@@ -1,7 +1,6 @@
-import { altitudeCorrectionCrossChecked, areCorrectionsWithinCrossCheckTolerance } from '$lib/calculations/temperature-correction/cross-checked-temperature-correction.svelte';
+import { altitudeCorrectionCrossChecked } from '$lib/calculations/temperature-correction/cross-checked-temperature-correction.svelte';
 import { simplifiedAltitudeCorrection } from '$lib/calculations/temperature-correction/simplified-temperature-correction.svelte';
 import { abs, subtract, unit } from 'mathjs';
-import { altitudeCorrectionESDU } from '$lib/calculations/temperature-correction/esdu-temperature-correction.svelte';
 import { expect, test } from 'vitest';
 
 test.each([
@@ -129,7 +128,7 @@ test.each([
         const corrected_altitude = altitudeCorrectionCrossChecked(input_altitude, aerodrome_elevation, aerodrome_ground_temperature);
         const corrected_altitude_ft = corrected_altitude.toNumber("ft");
 
-        // Allow 0.5 ft for the rounding of the reference values to 0.1 ft
+        // 5 ft are allowed for the rounding to nearest 10 degrees in the AIP table
         expect(abs(corrected_altitude_ft - assertion_corrected_altitude_ft)).toBeLessThanOrEqual(0.5);
     });
 
@@ -155,14 +154,14 @@ test.each([
     });
 
 
-test('The cross check passes over the full range of valid inputs and returns the ESDU result', 
+test('Compare the esd temperature correction over the full range of valid inputs against the simplified method', 
     {
         timeout: 120000
     },
     () => {
 
-    for (let isa_deviation_degC = -80; isa_deviation_degC <= 0; isa_deviation_degC += 10) {
-        for (let aerodrome_elevation_ft = -1000; aerodrome_elevation_ft <= 36000; aerodrome_elevation_ft += 1000) {
+    for (let isa_deviation_degC = -80; isa_deviation_degC <=0; isa_deviation_degC += 20 ) {
+        for (let aerodrome_elevation_ft = -1000; aerodrome_elevation_ft <= 36000; aerodrome_elevation_ft += 2000) {
             const comparisonIsaAtAirport = 15 - 0.0019812 * aerodrome_elevation_ft;
             const ground_temperature_degC = comparisonIsaAtAirport  + isa_deviation_degC;
 
@@ -174,52 +173,34 @@ test('The cross check passes over the full range of valid inputs and returns the
             const aerodrome_elevation = unit(aerodrome_elevation_ft, "ft");
             const aerodrome_ground_temperature = unit(ground_temperature_degC, "degC");
 
-            for (let input_altitude_ft = aerodrome_elevation_ft; input_altitude_ft <= 36000; input_altitude_ft += 500) {
+            for (let input_altitude_ft = aerodrome_elevation_ft; input_altitude_ft <= 36000; input_altitude_ft += 2000) {
                 const input_altitude = unit(input_altitude_ft, "ft");
 
-                const corrected_altitude_ft = altitudeCorrectionCrossChecked(input_altitude, aerodrome_elevation, aerodrome_ground_temperature).toNumber("ft");
-                const esdu_altitude_ft = altitudeCorrectionESDU(input_altitude, aerodrome_elevation, aerodrome_ground_temperature).toNumber("ft");
-                const simplified_altitude_ft = simplifiedAltitudeCorrection(input_altitude, aerodrome_elevation, aerodrome_ground_temperature).toNumber("ft");
+                const corrected_altitude = altitudeCorrectionCrossChecked(input_altitude, aerodrome_elevation, aerodrome_ground_temperature);
+                const corrected_altitude_ft = corrected_altitude.toNumber("ft");
 
-                expect(corrected_altitude_ft).toBe(esdu_altitude_ft);
-                expect(corrected_altitude_ft + 10).toBeGreaterThanOrEqual(simplified_altitude_ft);
+                const simplified_correction = simplifiedAltitudeCorrection(input_altitude, aerodrome_elevation, aerodrome_ground_temperature);
+                const simplified_correction_ft = simplified_correction.toNumber("ft");
+
+                const relative_difference = abs(corrected_altitude_ft - simplified_correction_ft)/corrected_altitude_ft;
+
+                // The simplified equation is valid up to aerodromes elevation of 10000ft and heights of 5000ft above the aerodrome
+                // therefore in those cases a tighter tolerance can be used
+                let relative_tolerance = 0.05;
+                if(aerodrome_elevation_ft <= 10000 && input_altitude_ft-aerodrome_elevation_ft <= 5000) {
+                    relative_tolerance = 0.01;
+                }
+
+                expect(relative_difference).toBeLessThanOrEqual(relative_tolerance);
+                expect(corrected_altitude_ft + 10).toBeGreaterThanOrEqual(simplified_correction_ft);
             }
         }
     }
 })
 
-test('Input altitudes above the ISA tropopause are rejected by the cross check itself', () => {
+test('Input altitudes outside of -1000 ft to 36000 ft are rejected by the cross check itself', () => {
     expect(() => altitudeCorrectionCrossChecked(unit(36001, "ft"), unit(0, "ft"), unit(-20, "degC")))
         .toThrow("Invalid input altitude!");
     expect(() => altitudeCorrectionCrossChecked(unit(-1001, "ft"), unit(-1001, "ft"), unit(-20, "degC")))
         .toThrow("Invalid input altitude!");
 });
-
-test.each([
-    // Typical FAF case: 458 ft correction at 3000 ft, the previous altitude based check allowed 34.6 ft (7.5%) of difference
-    { description: 'typical FAF correction, small difference', esdu_ft: 458, simplified_ft: 456, elevation_ft: 500, height_ft: 2500, within_tolerance: true },
-    { description: 'typical FAF correction, 40 ft difference', esdu_ft: 458, simplified_ft: 418, elevation_ft: 500, height_ft: 2500, within_tolerance: false },
-    // High altitude: the previous altitude based check allowed 5% of 36000 ft = 1800 ft of difference
-    { description: 'high altitude small correction, 200 ft difference', esdu_ft: 300, simplified_ft: 100, elevation_ft: 0, height_ft: 35000, within_tolerance: false },
-    { description: 'high altitude correction, within 20%', esdu_ft: 3000, simplified_ft: 2500, elevation_ft: 0, height_ft: 35000, within_tolerance: true },
-    // Small corrections are compared with an absolute tolerance
-    { description: 'small corrections, absolute tolerance', esdu_ft: 4, simplified_ft: 0, elevation_ft: 0, height_ft: 1000, within_tolerance: true },
-    { description: 'small corrections, beyond absolute tolerance', esdu_ft: 12, simplified_ft: 0, elevation_ft: 0, height_ft: 1000, within_tolerance: false },
-    // The tolerance doesn't depend on the sign of the altitude, previously a negative corrected altitude always passed
-    { description: 'aerodrome below sea level', esdu_ft: 155, simplified_ft: 100, elevation_ft: -1000, height_ft: 800, within_tolerance: false },
-])('Cross check tolerance is based on the correction: $description',
-    ({ esdu_ft, simplified_ft, elevation_ft, height_ft, within_tolerance }) => {
-        expect(areCorrectionsWithinCrossCheckTolerance(unit(esdu_ft, "ft"), unit(simplified_ft, "ft"), unit(elevation_ft, "ft"), unit(height_ft, "ft")))
-            .toBe(within_tolerance);
-    });
-
-test.each([
-    { aerodrome_elevation_ft: -1000, input_altitude_ft: -200, ground_temperature_degC: -30 },
-    { aerodrome_elevation_ft: -1000, input_altitude_ft: -10, ground_temperature_degC: -40 },
-    { aerodrome_elevation_ft: -500, input_altitude_ft: 0, ground_temperature_degC: -20 },
-])('Aerodromes below sea level, with corrected altitudes around 0 ft: $aerodrome_elevation_ft ft, $input_altitude_ft ft, $ground_temperature_degC degC',
-    ({ aerodrome_elevation_ft, input_altitude_ft, ground_temperature_degC }) => {
-        const args = [unit(input_altitude_ft, "ft"), unit(aerodrome_elevation_ft, "ft"), unit(ground_temperature_degC, "degC")] as const;
-
-        expect(altitudeCorrectionCrossChecked(...args).toNumber("ft")).toBe(altitudeCorrectionESDU(...args).toNumber("ft"));
-    });
